@@ -5,7 +5,7 @@ Antoni Nowinowski · Krzysztof Krawiec
 
 </div>
 
-### [Project Page](https://antollo.github.io/sd-gan) | [Paper](https://arxiv.org/pdf/2605.08577) | [BibTeX](#bibtex)
+### [Project Page](https://antollo.github.io/sd-gan) | [Paper](https://arxiv.org/pdf/2605.08577) | [Hugging Face](https://huggingface.co/collections/Antollo/sd-gan-self-distilling-generative-adversarial-networks) | [BibTeX](#bibtex)
 
 ## Code and Resources
 
@@ -19,8 +19,8 @@ Source code for the evaluated GAN models is available as Git submodules in [`mod
 Resource availability:
 
 - [x] Source code for the evaluated GAN frameworks.
-- [ ] Instructions for reproducing the experiments.
-- [ ] Pretrained model weights for selected checkpoints.
+- [x] Instructions for reproducing the experiments (see [`scripts/eval/README.md`](scripts/eval/README.md)).
+- [x] Pretrained model weights for selected checkpoints.
 
 ### Getting Started
 
