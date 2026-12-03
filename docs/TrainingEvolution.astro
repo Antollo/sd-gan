@@ -1,0 +1,80 @@
+---
+interface Props {
+  model: string;
+  dataset: string;
+  prefix: string;
+  baseline: number[];
+  distilled: number[];
+  size?: number;
+}
+
+const { model, dataset, prefix, baseline, distilled, size = 256 } = Astro.props;
+const groups = [
+  { label: model, suffix: "sd0", samples: baseline },
+  { label: `${model}+SD`, suffix: "sd1", samples: distilled },
+];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<figure class="training-evolution">
+  <div class="evolution-heading">
+    <strong>{model} · {dataset}</strong>
+    <button type="button" aria-pressed="false">Play animation</button>
+  </div>
+  <div class="evolution-columns">
+    {groups.map(({ label, suffix, samples }) => (
+      <div>
+        <p class="evolution-label">{label}</p>
+        <div class="evolution-samples" style={`--sample-columns: ${samples.length}`}>
+          {samples.map((sample, index) => {
+            const path = `${base}animations/${prefix}_${suffix}/stitch_patch_${sample}_progression`;
+            return (
+              <img
+                src={`${path}_still.webp`}
+                data-animation={`${path}.webp`}
+                data-still={`${path}_still.webp`}
+                alt={`${label}, ${dataset}: fixed latent sample ${index + 1} across training checkpoints`}
+                width={size}
+                height={size}
+                loading="lazy"
+                decoding="async"
+              />
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </div>
+  <figcaption>Training progresses from the first checkpoint to the last, then loops. Each image follows one fixed latent vector.</figcaption>
+</figure>
+
+<script>
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll<HTMLElement>(".training-evolution").forEach((figure) => {
+    const button = figure.querySelector<HTMLButtonElement>("button")!;
+    const images = figure.querySelectorAll<HTMLImageElement>("img[data-animation]");
+    function setPlaying(playing: boolean) {
+      images.forEach((image) => {
+        image.src = (playing ? image.dataset.animation : image.dataset.still)!;
+      });
+      button.textContent = playing ? "Pause animation" : "Play animation";
+      button.setAttribute("aria-pressed", String(playing));
+    }
+    setPlaying(!reducedMotion.matches);
+    button.addEventListener("click", () => setPlaying(button.getAttribute("aria-pressed") !== "true"));
+    reducedMotion.addEventListener("change", () => setPlaying(!reducedMotion.matches));
+  });
+</script>
+
+<style>
+  .evolution-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  button { border: 1px solid currentColor; border-radius: 0.4rem; padding: 0.25rem 0.75rem; font-size: 0.85rem; cursor: pointer; }
+  .evolution-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .evolution-label { text-align: center; font-size: 0.9rem; margin: 0.75rem 0 0.5rem; }
+  .evolution-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  img { display: block; width: 100%; height: auto; margin: 0; border-radius: 0.25rem; image-rendering: auto; }
+  figcaption { margin-top: 0.75rem; text-align: center; font-size: 0.85rem; }
+  @media (min-width: 640px) {
+    .evolution-samples { grid-template-columns: repeat(var(--sample-columns, 3), minmax(0, 1fr)); }
+  }
+</style>
